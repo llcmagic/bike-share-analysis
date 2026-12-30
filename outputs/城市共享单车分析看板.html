@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城市共享单车出行数据分析 · 个人练习项目</title>
+<style>
+:root { --navy:#173b63; --blue:#2e6f9e; --teal:#4ba3c3; --coral:#e07a5f; --ink:#263445; --muted:#64748b; --line:#dce6f0; --bg:#f2f5f9; --card:#ffffff; }
+* { box-sizing:border-box; }
+html { background:var(--bg); }
+body { margin:0; color:var(--ink); font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif; font-size:14px; line-height:1.65; background:var(--bg); }
+a { color:var(--blue); text-decoration:none; }
+.wrap { max-width:1160px; margin:0 auto; padding:34px 26px 48px; }
+.hero { position:relative; background:linear-gradient(135deg,#102d4e 0%,#173b63 52%,#21557f 100%); color:#fff; border-radius:18px; padding:34px 38px 30px; overflow:hidden; box-shadow:0 14px 34px rgba(23,59,99,.16); }
+.hero:after { content:""; position:absolute; width:360px; height:360px; right:-110px; top:-170px; border:55px solid rgba(255,255,255,.07); border-radius:50%; }
+.hero-top { display:flex; justify-content:space-between; gap:18px; align-items:flex-start; position:relative; z-index:1; }
+.eyebrow { font-size:11px; letter-spacing:.16em; font-weight:700; color:#9ed5ea; margin:0 0 9px; }
+h1 { margin:0 0 9px; font-size:30px; letter-spacing:.01em; line-height:1.25; font-weight:700; }
+.hero p { margin:0; color:#d5e4f2; max-width:760px; }
+.big-number { text-align:right; flex-shrink:0; padding-left:16px; }
+.big-number b { display:block; font-size:34px; line-height:1.1; letter-spacing:-.01em; color:#fff; }
+.big-number span { color:#afcce0; font-size:11px; letter-spacing:.08em; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; position:relative; z-index:1; }
+.chip { font-size:11.5px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.1); padding:4px 10px; border-radius:99px; color:#eef7fc; }
+.section-title { display:flex; align-items:center; gap:10px; margin:32px 2px 12px; }
+.section-title .num { font-size:11px; font-weight:700; letter-spacing:.1em; color:var(--blue); }
+.section-title h2 { margin:0; font-size:19px; color:var(--navy); letter-spacing:.01em; }
+.section-title .rule { flex:1; height:1px; background:var(--line); margin-left:4px; }
+.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px; }
+.kpi { background:var(--card); border:1px solid rgba(220,230,240,.9); border-radius:12px; padding:15px 16px 14px; box-shadow:0 4px 13px rgba(31,59,88,.045); min-width:0; }
+.kpi-label { color:var(--muted); font-size:12px; letter-spacing:.02em; }
+.kpi-value { color:var(--navy); font-size:25px; line-height:1.35; font-weight:700; letter-spacing:-.015em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kpi-note { color:var(--muted); font-size:11.5px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.grid-2 { display:grid; grid-template-columns:1.12fr .88fr; gap:15px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:18px 20px 16px; box-shadow:0 4px 14px rgba(31,59,88,.04); min-width:0; }
+.card h3 { margin:0 0 2px; font-size:15px; color:var(--navy); }
+.card .sub { margin:0 0 10px; font-size:11.5px; color:var(--muted); }
+svg { display:block; width:100%; height:auto; }
+.axis-label { fill:#7b8da0; font-size:10px; font-family:"Microsoft YaHei",Arial,sans-serif; }
+.axis-note { fill:#8b9bad; font-size:9.5px; font-family:"Microsoft YaHei",Arial,sans-serif; }
+.chart-label { fill:#173b63; font-size:11px; font-weight:700; font-family:"Microsoft YaHei",Arial,sans-serif; }
+.legend-row { display:flex; flex-wrap:wrap; gap:7px 16px; font-size:11.5px; color:var(--muted); margin-top:4px; }
+.legend-dot { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px; }
+.mix-block + .mix-block { margin-top:15px; }
+.mix-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; }
+.mix-head b { color:var(--navy); font-size:13px; }
+.mix-head span { color:var(--muted); font-size:11.5px; }
+.mix-bar { display:flex; height:33px; border-radius:6px; overflow:hidden; background:#edf2f7; }
+.mix-segment { display:flex; align-items:center; justify-content:center; color:#fff; font-size:11.5px; font-weight:600; white-space:nowrap; overflow:hidden; }
+.mix-segment + .mix-segment { border-left:2px solid #fff; }
+.facts { list-style:none; margin:11px 0 0; padding:0; }
+.facts li { position:relative; padding:7px 0 7px 17px; border-top:1px solid #edf2f7; color:#42546a; font-size:12.5px; }
+.facts li:before { content:""; position:absolute; left:2px; top:15px; width:6px; height:6px; border-radius:50%; background:var(--coral); }
+.facts li b { color:var(--navy); }
+.station-table { width:100%; border-collapse:collapse; font-size:12px; }
+.station-table th { text-align:left; font-size:11px; color:var(--muted); font-weight:500; padding:0 7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.station-table td { padding:9px 7px; border-bottom:1px solid #edf2f7; vertical-align:middle; }
+.station-table tr:last-child td { border-bottom:0; }
+.station-table th.num, .station-table td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.station-table td.rank { color:#8fa1b3; font-size:11px; width:28px; }
+.station-table td.station-name { color:#2c4159; font-size:11.5px; font-weight:500; }
+.positive { color:#17765b; font-weight:700; }
+.negative { color:#ba5c47; font-weight:700; }
+.zero { color:var(--muted); }
+.od-list { margin-top:6px; }
+.od-item { display:flex; align-items:flex-start; gap:8px; padding:8px 0; border-bottom:1px solid #edf2f7; font-size:11.5px; }
+.od-item:last-child { border-bottom:0; }
+.od-rank { color:#9aabba; font-size:10px; padding-top:2px; width:20px; flex-shrink:0; }
+.od-route { flex:1; min-width:0; line-height:1.55; }
+.od-route b { font-weight:500; color:#314960; }
+.od-route span { padding:0 3px; color:#a1b2c1; }
+.od-count { white-space:nowrap; color:var(--blue); font-weight:700; font-size:11px; padding-top:1px; }
+.callout { background:#eaf3f8; border:1px solid #cfe1ee; color:#284d67; padding:12px 15px; border-radius:9px; font-size:12.5px; margin-top:13px; }
+.quality-flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0 5px; }
+.flow-chip { background:#f1f5f9; border:1px solid #dfe8f0; border-radius:7px; padding:7px 11px; font-size:11.5px; color:#435a70; }
+.flow-chip b { color:var(--navy); font-size:13px; margin-left:4px; }
+.flow-chip.good { background:#e7f5ef; border-color:#c5e5d9; color:#22664f; }
+.flow-chip.good b { color:#17765b; }
+.flow-arrow { color:#a3b3c2; font-size:13px; }
+.insight-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+.insight { background:#fff; border:1px solid var(--line); border-radius:11px; padding:14px 16px; }
+.insight .k { display:inline-block; font-size:10.5px; font-weight:700; color:var(--blue); letter-spacing:.08em; margin-bottom:4px; }
+.insight h4 { margin:0 0 4px; font-size:13px; color:var(--navy); }
+.insight p { margin:0; font-size:12px; color:#52667b; }
+.note { background:#fbfaf7; border:1px solid #eee9df; border-radius:10px; padding:14px 17px; color:#726b5c; font-size:11.5px; margin-top:13px; }
+.footer { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; border-top:1px solid var(--line); margin-top:28px; padding-top:14px; color:#8798a9; font-size:11px; }
+.footer code { background:#fff; border:1px solid var(--line); border-radius:4px; padding:2px 5px; color:#50657a; }
+@media (max-width: 900px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } .grid-2 { grid-template-columns:1fr; } }
+@media (max-width: 560px) { .wrap { padding:16px 12px 30px; } .hero { padding:24px 20px; border-radius:14px; } h1 { font-size:24px; } .hero-top { display:block; } .big-number { text-align:left; padding:14px 0 0; } .big-number b { font-size:28px; } .kpi-grid { gap:8px; } .kpi { padding:12px; } .kpi-value { font-size:21px; } .insight-grid { grid-template-columns:1fr; } .station-table { font-size:11px; } .station-table td.station-name { font-size:10.5px; } }
+@media print { body { background:#fff; } .wrap { max-width:none; padding:0; } .hero { box-shadow:none; } .card, .kpi { box-shadow:none; break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">PORTFOLIO PROJECT · 个人练习项目</div>
+        <h1>城市共享单车出行数据分析</h1>
+        <p>以 Citi Bike 泽西市 2024 年 1 月公开骑行数据为例，完成数据质量检查、清洗、指标统计与可视化报表交付。</p>
+      </div>
+      <div class="big-number"><b>50,563</b><span>VALID RIDES</span></div>
+    </div>
+    <div class="chips">
+      <span class="chip">数据源：Citi Bike System Data</span>
+      <span class="chip">分析期间：2024.01.01 – 01.31</span>
+      <span class="chip">工具：Python · pandas · openpyxl</span>
+      <span class="chip">生成时间：2026-12-28 16:10:18</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid"><div class="kpi"><div class="kpi-label">原始记录</div><div class="kpi-value">50,661</div><div class="kpi-note">条原始骑行记录</div></div><div class="kpi"><div class="kpi-label">有效样本</div><div class="kpi-value">50,563</div><div class="kpi-note">清洗后保留，剔除 98 条异常</div></div><div class="kpi"><div class="kpi-label">骑行总时长</div><div class="kpi-value">6,083.6</div><div class="kpi-note">小时（有效样本）</div></div><div class="kpi"><div class="kpi-label">平均 / 中位时长</div><div class="kpi-value">7.22′ / 5.37′</div><div class="kpi-note">平均 / 中位数</div></div><div class="kpi"><div class="kpi-label">会员占比</div><div class="kpi-value">84.4%</div><div class="kpi-note">42,686 单；临时用户 15.6%</div></div><div class="kpi"><div class="kpi-label">电动车型占比</div><div class="kpi-value">60.9%</div><div class="kpi-note">30,813 单；经典车型 39.1%</div></div><div class="kpi"><div class="kpi-label">单小时峰值</div><div class="kpi-value">4,971</div><div class="kpi-note">17:00–17:59，占 9.8%</div></div><div class="kpi"><div class="kpi-label">净流入最高站点</div><div class="kpi-value">+706</div><div class="kpi-note">Grove St PATH</div></div></div>
+
+  <div class="section-title"><span class="num">01</span><h2>时段与日趋势</h2><span class="rule"></span></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>小时骑行量：通勤双峰明显</h3>
+      <p class="sub">按开始时间小时统计，2024 年 1 月全部有效样本</p>
+      <svg viewBox="0 0 760 280" role="img" aria-label="2024 年 1 月各小时骑行量柱状图"><line x1="48" y1="238.0" x2="744" y2="238.0" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="242.0" text-anchor="end" class="axis-label">0</text><line x1="48" y1="196.0" x2="744" y2="196.0" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="200.0" text-anchor="end" class="axis-label">1,000</text><line x1="48" y1="154.0" x2="744" y2="154.0" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="158.0" text-anchor="end" class="axis-label">2,000</text><line x1="48" y1="112.0" x2="744" y2="112.0" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="116.0" text-anchor="end" class="axis-label">3,000</text><line x1="48" y1="70.0" x2="744" y2="70.0" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="74.0" text-anchor="end" class="axis-label">4,000</text><line x1="48" y1="28.0" x2="744" y2="28.0" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="32.0" text-anchor="end" class="axis-label">5,000</text><rect x="52.6" y="214.8" width="19.7" height="23.2" rx="2.5" fill="#2E6F9E"><title>00 时：553 单（1.1%）</title></rect><rect x="81.6" y="222.8" width="19.7" height="15.2" rx="2.5" fill="#2E6F9E"><title>01 时：362 单（0.7%）</title></rect><rect x="110.6" y="225.4" width="19.7" height="12.6" rx="2.5" fill="#2E6F9E"><title>02 时：299 单（0.6%）</title></rect><rect x="139.6" y="233.0" width="19.7" height="5.0" rx="2.5" fill="#2E6F9E"><title>03 时：120 单（0.2%）</title></rect><rect x="168.6" y="230.1" width="19.7" height="7.9" rx="2.5" fill="#2E6F9E"><title>04 时：187 单（0.4%）</title></rect><rect x="197.6" y="212.4" width="19.7" height="25.6" rx="2.5" fill="#2E6F9E"><title>05 时：609 单（1.2%）</title></rect><rect x="226.6" y="165.2" width="19.7" height="72.8" rx="2.5" fill="#2E6F9E"><title>06 时：1,733 单（3.4%）</title></rect><rect x="255.6" y="101.7" width="19.7" height="136.3" rx="2.5" fill="#4BA3C3"><title>07 时：3,246 单（6.4%）</title></rect><rect x="284.6" y="67.6" width="19.7" height="170.4" rx="2.5" fill="#4BA3C3"><title>08 时：4,057 单（8.0%）</title></rect><rect x="313.6" y="136.1" width="19.7" height="101.9" rx="2.5" fill="#2E6F9E"><title>09 时：2,427 单（4.8%）</title></rect><rect x="342.6" y="150.6" width="19.7" height="87.4" rx="2.5" fill="#2E6F9E"><title>10 时：2,080 单（4.1%）</title></rect><rect x="371.6" y="142.0" width="19.7" height="96.0" rx="2.5" fill="#2E6F9E"><title>11 时：2,285 单（4.5%）</title></rect><rect x="400.6" y="133.7" width="19.7" height="104.3" rx="2.5" fill="#2E6F9E"><title>12 时：2,484 单（4.9%）</title></rect><rect x="429.6" y="131.4" width="19.7" height="106.6" rx="2.5" fill="#2E6F9E"><title>13 时：2,539 单（5.0%）</title></rect><rect x="458.6" y="121.8" width="19.7" height="116.2" rx="2.5" fill="#2E6F9E"><title>14 时：2,766 单（5.5%）</title></rect><rect x="487.6" y="106.3" width="19.7" height="131.7" rx="2.5" fill="#2E6F9E"><title>15 时：3,136 单（6.2%）</title></rect><rect x="516.6" y="80.6" width="19.7" height="157.4" rx="2.5" fill="#2E6F9E"><title>16 时：3,748 单（7.4%）</title></rect><rect x="545.6" y="29.2" width="19.7" height="208.8" rx="2.5" fill="#E07A5F"><title>17 时：4,971 单（9.8%）</title></rect><rect x="574.6" y="35.3" width="19.7" height="202.7" rx="2.5" fill="#E07A5F"><title>18 时：4,826 单（9.5%）</title></rect><rect x="603.6" y="108.7" width="19.7" height="129.3" rx="2.5" fill="#2E6F9E"><title>19 时：3,079 单（6.1%）</title></rect><rect x="632.6" y="155.7" width="19.7" height="82.3" rx="2.5" fill="#2E6F9E"><title>20 时：1,959 单（3.9%）</title></rect><rect x="661.6" y="177.6" width="19.7" height="60.4" rx="2.5" fill="#2E6F9E"><title>21 时：1,439 单（2.8%）</title></rect><rect x="690.6" y="197.8" width="19.7" height="40.2" rx="2.5" fill="#2E6F9E"><title>22 时：956 单（1.9%）</title></rect><rect x="719.6" y="208.5" width="19.7" height="29.5" rx="2.5" fill="#2E6F9E"><title>23 时：702 单（1.4%）</title></rect><text x="62.5" y="262" text-anchor="middle" class="axis-label">0时</text><text x="149.5" y="262" text-anchor="middle" class="axis-label">3时</text><text x="236.5" y="262" text-anchor="middle" class="axis-label">6时</text><text x="323.5" y="262" text-anchor="middle" class="axis-label">9时</text><text x="410.5" y="262" text-anchor="middle" class="axis-label">12时</text><text x="497.5" y="262" text-anchor="middle" class="axis-label">15时</text><text x="584.5" y="262" text-anchor="middle" class="axis-label">18时</text><text x="671.5" y="262" text-anchor="middle" class="axis-label">21时</text><text x="729.5" y="262" text-anchor="middle" class="axis-label">23时</text><text x="555.5" y="21.2" text-anchor="middle" class="chart-label">4,971</text><text x="48" y="278" class="axis-note">开始时间小时 · 粉色为晚高峰 17–18 时，浅蓝为早高峰 7–8 时</text></svg>
+      <div class="legend-row"><span><i class="legend-dot" style="background:#4BA3C3"></i>早高峰 7–8 时</span><span><i class="legend-dot" style="background:#E07A5F"></i>晚高峰 17–18 时</span><span><i class="legend-dot" style="background:#2E6F9E"></i>其他时段</span></div>
+    </div>
+    <div class="card">
+      <h3>每日骑行量：工作日高于周末</h3>
+      <p class="sub">2024 年 1 月 1 日 – 31 日；粉色圆点为周末</p>
+      <svg viewBox="0 0 760 260" role="img" aria-label="2024 年 1 月每日骑行量趋势图"><line x1="48" y1="222.0" x2="742" y2="222.0" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="226.0" text-anchor="end" class="axis-label">0</text><line x1="48" y1="182.8" x2="742" y2="182.8" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="186.8" text-anchor="end" class="axis-label">500</text><line x1="48" y1="143.6" x2="742" y2="143.6" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="147.6" text-anchor="end" class="axis-label">1,000</text><line x1="48" y1="104.4" x2="742" y2="104.4" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="108.4" text-anchor="end" class="axis-label">1,500</text><line x1="48" y1="65.2" x2="742" y2="65.2" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="69.2" text-anchor="end" class="axis-label">2,000</text><line x1="48" y1="26.0" x2="742" y2="26.0" stroke="#dbe5ee" stroke-width="1"/><text x="40" y="30.0" text-anchor="end" class="axis-label">2,500</text><path d="M 48.0 110.1 L 71.1 71.9 L 94.3 62.0 L 117.4 61.1 L 140.5 74.8 L 163.7 125.6 L 186.8 149.6 L 209.9 53.1 L 233.1 125.7 L 256.2 55.8 L 279.3 32.9 L 302.5 49.5 L 325.6 85.7 L 348.7 111.4 L 371.9 119.4 L 395.0 172.0 L 418.1 131.1 L 441.3 111.1 L 464.4 137.2 L 487.5 138.1 L 510.7 152.0 L 533.8 87.6 L 556.9 72.8 L 580.1 91.6 L 603.2 68.6 L 626.3 78.1 L 649.5 55.0 L 672.6 159.7 L 695.7 69.5 L 718.9 51.6 L 742.0 53.3 L 742.0 222.0 L 48.0 222.0 Z" fill="#E8F2F8"/><path d="M 48.0 110.1 L 71.1 71.9 L 94.3 62.0 L 117.4 61.1 L 140.5 74.8 L 163.7 125.6 L 186.8 149.6 L 209.9 53.1 L 233.1 125.7 L 256.2 55.8 L 279.3 32.9 L 302.5 49.5 L 325.6 85.7 L 348.7 111.4 L 371.9 119.4 L 395.0 172.0 L 418.1 131.1 L 441.3 111.1 L 464.4 137.2 L 487.5 138.1 L 510.7 152.0 L 533.8 87.6 L 556.9 72.8 L 580.1 91.6 L 603.2 68.6 L 626.3 78.1 L 649.5 55.0 L 672.6 159.7 L 695.7 69.5 L 718.9 51.6 L 742.0 53.3" fill="none" stroke="#2E6F9E" stroke-width="2.2"/><circle cx="48.0" cy="110.1" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-01：1,427 单</title></circle><circle cx="71.1" cy="71.9" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-02：1,915 单</title></circle><circle cx="94.3" cy="62.0" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-03：2,041 单</title></circle><circle cx="117.4" cy="61.1" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-04：2,052 单</title></circle><circle cx="140.5" cy="74.8" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-05：1,878 单</title></circle><circle cx="163.7" cy="125.6" r="2" fill="#E07A5F" stroke="#ffffff" stroke-width="1"><title>2024-01-06：1,230 单</title></circle><circle cx="186.8" cy="149.6" r="2" fill="#E07A5F" stroke="#ffffff" stroke-width="1"><title>2024-01-07：924 单</title></circle><circle cx="209.9" cy="53.1" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-08：2,154 单</title></circle><circle cx="233.1" cy="125.7" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-09：1,228 单</title></circle><circle cx="256.2" cy="55.8" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-10：2,120 单</title></circle><circle cx="279.3" cy="32.9" r="3" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-11：2,412 单</title></circle><circle cx="302.5" cy="49.5" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-12：2,200 单</title></circle><circle cx="325.6" cy="85.7" r="2" fill="#E07A5F" stroke="#ffffff" stroke-width="1"><title>2024-01-13：1,739 单</title></circle><circle cx="348.7" cy="111.4" r="2" fill="#E07A5F" stroke="#ffffff" stroke-width="1"><title>2024-01-14：1,411 单</title></circle><circle cx="371.9" cy="119.4" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-15：1,309 单</title></circle><circle cx="395.0" cy="172.0" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-16：638 单</title></circle><circle cx="418.1" cy="131.1" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-17：1,160 单</title></circle><circle cx="441.3" cy="111.1" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-18：1,415 单</title></circle><circle cx="464.4" cy="137.2" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-19：1,081 单</title></circle><circle cx="487.5" cy="138.1" r="2" fill="#E07A5F" stroke="#ffffff" stroke-width="1"><title>2024-01-20：1,070 单</title></circle><circle cx="510.7" cy="152.0" r="2" fill="#E07A5F" stroke="#ffffff" stroke-width="1"><title>2024-01-21：893 单</title></circle><circle cx="533.8" cy="87.6" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-22：1,714 单</title></circle><circle cx="556.9" cy="72.8" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-23：1,903 单</title></circle><circle cx="580.1" cy="91.6" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-24：1,663 单</title></circle><circle cx="603.2" cy="68.6" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-25：1,956 单</title></circle><circle cx="626.3" cy="78.1" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-26：1,835 单</title></circle><circle cx="649.5" cy="55.0" r="2" fill="#E07A5F" stroke="#ffffff" stroke-width="1"><title>2024-01-27：2,130 单</title></circle><circle cx="672.6" cy="159.7" r="2" fill="#E07A5F" stroke="#ffffff" stroke-width="1"><title>2024-01-28：795 单</title></circle><circle cx="695.7" cy="69.5" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-29：1,945 单</title></circle><circle cx="718.9" cy="51.6" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-30：2,173 单</title></circle><circle cx="742.0" cy="53.3" r="2" fill="#2E6F9E" stroke="#ffffff" stroke-width="1"><title>2024-01-31：2,152 单</title></circle><text x="279.3" y="23.9" text-anchor="middle" class="chart-label">2,412</text><text x="48.0" y="244" text-anchor="middle" class="axis-label">1/1</text><text x="140.5" y="244" text-anchor="middle" class="axis-label">1/5</text><text x="256.2" y="244" text-anchor="middle" class="axis-label">1/10</text><text x="371.9" y="244" text-anchor="middle" class="axis-label">1/15</text><text x="487.5" y="244" text-anchor="middle" class="axis-label">1/20</text><text x="603.2" y="244" text-anchor="middle" class="axis-label">1/25</text><text x="742.0" y="244" text-anchor="middle" class="axis-label">1/31</text><text x="48" y="258" class="axis-note">单日最高：1/11</text></svg>
+      <div class="legend-row"><span><i class="legend-dot" style="background:#2E6F9E"></i>工作日</span><span><i class="legend-dot" style="background:#E07A5F"></i>周末</span><span>工作日日均 <b>1,755.3</b> 单 / 周末日均 <b>1,274.0</b> 单</span></div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:13px">
+    <div class="card">
+      <h3>时段读数</h3>
+      <ul class="facts">
+        <li><b>早高峰 6–9 时：</b>11,463 单，占全部有效样本 22.7%。</li>
+        <li><b>晚高峰 16–18 时：</b>13,545 单，占 26.8%；比早高峰多 2,082 单。</li>
+        <li><b>单小时峰值：</b>17:00–17:59，4,971 单，占 9.8%。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>工作日 / 周末对比</h3>
+      <ul class="facts">
+        <li>工作日骑行 <b>40,371 单（79.8%）</b>，周末 10,192 单（20.2%）。</li>
+        <li>工作日单小时峰值在 <b>17:00</b> 时；周末单小时峰值在 <b>15:00</b> 时，高峰更偏向午后。</li>
+        <li>周末平均骑行时长 <b>7.96 分钟</b>，高于工作日的 7.03 分钟。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="num">02</span><h2>用户与车型结构</h2><span class="rule"></span></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>会员是主要用户群</h3>
+      <p class="sub">按会员类型拆分；比例以有效样本 50,563 条为分母</p>
+      <div class="mix-bar"><div class="mix-segment" style="width:84.40%;background:#173B63"><span>会员 84.4%</span></div><div class="mix-segment" style="width:15.60%;background:#4BA3C3"><span>临时用户 15.6%</span></div></div>
+      <ul class="facts">
+        <li>会员 <b>42,686 单（84.4%）</b>；临时用户 7,877 单（15.6%）。</li>
+        <li>会员平均时长 6.76 分钟，临时用户 9.71 分钟。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>电动车型占六成</h3>
+      <p class="sub">按车型拆分；比例以有效样本 50,563 条为分母</p>
+      <div class="mix-bar"><div class="mix-segment" style="width:60.90%;background:#173B63"><span>电动车型 60.9%</span></div><div class="mix-segment" style="width:39.10%;background:#4BA3C3"><span>经典车型 39.1%</span></div></div>
+      <ul class="facts">
+        <li>电动车型 <b>30,813 单（60.9%）</b>，经典车型 19,750 单（39.1%）。</li>
+        <li>临时用户中电动车占 <b>76.2%</b>，会员中占 58.1%。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="num">03</span><h2>站点与 OD 流动</h2><span class="rule"></span></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>总流量 Top 12 站点</h3>
+      <p class="sub">站点/OD 样本 50,434 条；净流入 = 到达量 − 出发量（单位：单）</p>
+      <table class="station-table">
+        <thead><tr><th>#</th><th>站点</th><th class="num">出发</th><th class="num">到达</th><th class="num">净流入</th><th class="num">总流量</th></tr></thead>
+        <tbody><tr><td class="rank">01</td><td class="station-name">Hoboken Terminal - River St &amp; Hudson Pl</td><td class="num">2,729</td><td class="num">2,685</td><td class="num negative">-44</td><td class="num">5,414</td></tr><tr><td class="rank">02</td><td class="station-name">Grove St PATH</td><td class="num">2,325</td><td class="num">3,031</td><td class="num positive">+706</td><td class="num">5,356</td></tr><tr><td class="rank">03</td><td class="station-name">Hoboken Terminal - Hudson St &amp; Hudson Pl</td><td class="num">1,360</td><td class="num">1,359</td><td class="num negative">-1</td><td class="num">2,719</td></tr><tr><td class="rank">04</td><td class="station-name">Bergen Ave &amp; Sip Ave</td><td class="num">1,326</td><td class="num">1,316</td><td class="num negative">-10</td><td class="num">2,642</td></tr><tr><td class="rank">05</td><td class="station-name">Newport PATH</td><td class="num">1,273</td><td class="num">1,253</td><td class="num negative">-20</td><td class="num">2,526</td></tr><tr><td class="rank">06</td><td class="station-name">City Hall - Washington St &amp; 1 St</td><td class="num">1,219</td><td class="num">1,216</td><td class="num negative">-3</td><td class="num">2,435</td></tr><tr><td class="rank">07</td><td class="station-name">River St &amp; 1 St</td><td class="num">1,202</td><td class="num">1,199</td><td class="num negative">-3</td><td class="num">2,401</td></tr><tr><td class="rank">08</td><td class="station-name">Hamilton Park</td><td class="num">1,075</td><td class="num">1,069</td><td class="num negative">-6</td><td class="num">2,144</td></tr><tr><td class="rank">09</td><td class="station-name">8 St &amp; Washington St</td><td class="num">1,003</td><td class="num">996</td><td class="num negative">-7</td><td class="num">1,999</td></tr><tr><td class="rank">10</td><td class="station-name">Exchange Pl</td><td class="num">975</td><td class="num">951</td><td class="num negative">-24</td><td class="num">1,926</td></tr><tr><td class="rank">11</td><td class="station-name">Columbus Park - Clinton St &amp; 9 St</td><td class="num">951</td><td class="num">949</td><td class="num negative">-2</td><td class="num">1,900</td></tr><tr><td class="rank">12</td><td class="station-name">11 St &amp; Washington St</td><td class="num">940</td><td class="num">943</td><td class="num positive">+3</td><td class="num">1,883</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>热门 OD 路线 Top 8</h3>
+      <p class="sub">按起终点站名均完整的样本统计；Top 10 OD 合计占站点样本 4.70%</p>
+      <div class="od-list"><div class="od-item"><span class="od-rank">01</span><div class="od-route"><b>Hoboken Terminal - Hudson St &amp; Hudson Pl</b><span>→</span><b>Hoboken Ave at Monmouth St</b></div><span class="od-count">273 单</span></div><div class="od-item"><span class="od-rank">02</span><div class="od-route"><b>McGinley Square</b><span>→</span><b>Bergen Ave &amp; Sip Ave</b></div><span class="od-count">270 单</span></div><div class="od-item"><span class="od-rank">03</span><div class="od-route"><b>Bergen Ave &amp; Sip Ave</b><span>→</span><b>Bergen Ave</b></div><span class="od-count">240 单</span></div><div class="od-item"><span class="od-rank">04</span><div class="od-route"><b>Bergen Ave &amp; Sip Ave</b><span>→</span><b>McGinley Square</b></div><span class="od-count">237 单</span></div><div class="od-item"><span class="od-rank">05</span><div class="od-route"><b>Hamilton Park</b><span>→</span><b>Grove St PATH</b></div><span class="od-count">237 单</span></div><div class="od-item"><span class="od-rank">06</span><div class="od-route"><b>Bergen Ave</b><span>→</span><b>Bergen Ave &amp; Sip Ave</b></div><span class="od-count">233 单</span></div><div class="od-item"><span class="od-rank">07</span><div class="od-route"><b>Marin Light Rail</b><span>→</span><b>Grove St PATH</b></div><span class="od-count">230 单</span></div><div class="od-item"><span class="od-rank">08</span><div class="od-route"><b>Fairmount Ave</b><span>→</span><b>Bergen Ave &amp; Sip Ave</b></div><span class="od-count">220 单</span></div></div>
+      <div class="callout"><b>站点潮汐：</b>Grove St PATH 净流入 <b>+706 单</b>；Hoboken Terminal - River St &amp; Hudson Pl 是出发量最高站点（2,729 单），净流入 -44 单。</div>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="num">04</span><h2>数据口径、结论与限制</h2><span class="rule"></span></div>
+  <div class="card">
+    <h3>清洗流程：50,661 → 50,563</h3>
+    <div class="quality-flow">
+      <span class="flow-chip">原始记录<b>50,661</b></span><span class="flow-arrow">→</span>
+      <span class="flow-chip">重复 ride_id<b>0</b></span><span class="flow-arrow">→</span>
+      <span class="flow-chip">时间无效<b>0</b></span><span class="flow-arrow">→</span>
+      <span class="flow-chip">时长 ≤ 0<b>2</b></span><span class="flow-arrow">→</span>
+      <span class="flow-chip">时长 &gt; 180 分钟<b>96</b></span><span class="flow-arrow">→</span>
+      <span class="flow-chip good">有效样本<b>50,563</b></span>
+    </div>
+    <p class="sub" style="margin-bottom:0">站点/OD 分析另要求起终点站名完整：剔除终点站名缺失 128 条、起点站名缺失 1 条，保留 50,434 条。清洗规则：保留 0 &lt; 骑行时长 ≤ 180 分钟的记录；极端时长仅剔除并记录，不推断其产生原因。</p>
+  </div>
+  <div class="insight-grid" style="margin-top:13px">
+    <div class="insight"><span class="k">FINDING 01</span><h4>通勤双峰是本月最清晰的时段特征</h4><p>晚高峰 16–18 时（13,545 单）高于早高峰 6–9 时（11,463 单）；17 时达到单小时峰值 4,971 单。</p></div>
+    <div class="insight"><span class="k">FINDING 02</span><h4>会员与电动车型构成主要骑行供给</h4><p>会员占 84.4%，电动车型占 60.9%；临时用户中电动车型占 76.2%，高于会员的 58.1%。</p></div>
+    <div class="insight"><span class="k">FINDING 03</span><h4>站点流量存在明显的净流入 / 净流出分化</h4><p>Grove St PATH 净流入 +706 单；Brunswick St 净流出 -102 单，可作为进一步排查调度需求的线索。</p></div>
+    <div class="insight"><span class="k">FINDING 04</span><h4>数据质量检查先于结论输出</h4><p>先核对重复、时间字段、时长边界与站点缺失，再区分“总量口径”和“站点/OD 口径”；清洗后有效样本为 50,563 条。</p></div>
+  </div>
+  <div class="note"><b>分析边界：</b>本看板只描述 Citi Bike 泽西市 2024 年 1 月的公开骑行数据，属于个人练习项目；未结合天气、节假日、站点供给、车辆调度等因素，不能将相关性直接解释为因果，也不能代表其他城市或商业运营效果。原始数据版权归发布方所有。</div>
+  <footer class="footer"><span>个人练习项目 · 城市共享单车出行数据分析</span><span>数据来源：Citi Bike System Data（Jersey City, 2024-01） · 复现：<code>python analysis.py</code></span></footer>
+</div>
+
+</body>
+</html>
